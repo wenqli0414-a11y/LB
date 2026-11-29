@@ -1,0 +1,8 @@
+[
+  {"name":"量子位","url":"https://www.qbitai.com/","feed":"https://www.qbitai.com/feed","category":"大模型","language":"中文"},
+  {"name":"OpenAI","url":"https://openai.com/news/","feed":"https://openai.com/news/rss.xml","category":"大模型","language":"英文"},
+  {"name":"Google AI","url":"https://blog.google/technology/ai/","feed":"https://blog.google/technology/ai/rss/","category":"大模型","language":"英文"},
+  {"name":"Hugging Face","url":"https://huggingface.co/blog","feed":"https://huggingface.co/blog/feed.xml","category":"开源","language":"英文"},
+  {"name":"GitHub AI","url":"https://github.blog/ai-and-ml/","feed":"https://github.blog/ai-and-ml/feed/","category":"AI 编程","language":"英文"},
+  {"name":"Microsoft Research","url":"https://www.microsoft.com/en-us/research/","feed":"https://www.microsoft.com/en-us/research/feed/","category":"研究","language":"英文"}
+]

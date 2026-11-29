@@ -1,0 +1,14 @@
+import { Bookmark, RefreshCw } from 'lucide-react';
+import { categories, shortDate, type Article, type Report } from '../lib/types';
+import { Empty, Mark } from './Shared';
+export function DigestCover({ report, open }: { report?: Report; open: () => void }) {
+  return <section className="digest-cover"><div className="digest-copy"><p className="date-line">{report ? `${shortDate(report.weekStart)} – ${shortDate(report.weekEnd)}` : '每周一期 · 为你整理'}</p><h2>一周 AI 资讯汇总</h2><p>分类汇总、来源简介与原文链接。</p><button className="primary" onClick={open}>{report ? '阅读周报' : '查看周报'}</button></div><div className="orbit" aria-hidden="true"><i /><i /><i /><Mark /><b /><b /></div></section>;
+}
+export function ArticleRow({ article, saved, saving, toggle, open }: { article: Article; saved: boolean; saving: boolean; toggle: () => void; open: () => void }) {
+  return <article className="article-row"><p className="eyeline"><span>{article.category}</span><span className="middot">·</span>{article.source}</p><button className="article-heading" onClick={open}>{article.title}</button><p className="article-summary">{article.summary}</p><div className="article-footer"><span>{article.dateNote || shortDate(article.publishedAt)}</span><button className={`icon-button ${saved ? 'saved' : ''}`} disabled={saving} onClick={toggle} aria-label={`${saved ? '取消收藏' : '收藏'}：${article.title}`} aria-pressed={saved}><Bookmark size={21} fill={saved ? 'currentColor' : 'none'} /></button></div></article>;
+}
+export function News({ articles, report, filter, setFilter, bookmarks, saving, toggle, openArticle, openReport, refresh, refreshing }: { articles: Article[]; report?: Report; filter: string; setFilter: (filter: string) => void; bookmarks: string[]; saving: string | null; toggle: (id: string) => void; openArticle: (article: Article) => void; openReport: () => void; refresh: () => void; refreshing: boolean }) {
+  const visible = articles.filter(a => filter === '全部' || a.category === filter);
+  return <><div className="page-heading"><h1>AI 更新，按周整理。</h1><p>资讯直接来自订阅，把时间留给思考。</p></div><DigestCover report={report} open={openReport} /><div className="filter-bar" role="tablist" aria-label="资讯分类">{categories.map(c => <button role="tab" aria-selected={filter === c} key={c} className={filter === c ? 'selected' : ''} onClick={() => setFilter(c)}>{c}</button>)}</div><div className="list-toolbar"><span>{report ? `近期收录 · ${visible.length} 条${filter === '全部' ? '资讯' : filter}` : '点击收集，读取最新资讯'}</span><button className="text-button" onClick={refresh} disabled={refreshing}><RefreshCw size={14} className={refreshing ? 'spinning' : ''} />{refreshing ? '收集中' : '收集'}</button></div>{visible.length ? visible.map(a => <ArticleRow key={a.id} article={a} saved={bookmarks.includes(a.id)} saving={saving === a.id} toggle={() => toggle(a.id)} open={() => openArticle(a)} />) : <Empty title="这一分类暂无更新" detail="首次使用请点击收集。没有可读条目时，可在设置中查看各来源的连接状态。" />}</>;
+}
+

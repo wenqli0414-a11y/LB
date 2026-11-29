@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.zhigeng.aiweekly'
+  compileSdk 36
+  defaultConfig { applicationId 'com.zhigeng.aiweekly'; minSdk 24; targetSdk 35; versionCode 2; versionName '2.0.0' }
+  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+// Built-in Android WebView, JobScheduler, XML and notifications. No model or account SDK.
+
+configurations { coreCheckLibraries }
+dependencies { coreCheckLibraries 'org.json:json:20240303' }
+afterEvaluate {
+    def releaseCompile = tasks.named('compileReleaseJavaWithJavac', JavaCompile)
+    def coreClasses = layout.buildDirectory.dir('core-check-classes')
+    def compileChecks = tasks.register('compileCoreChecks', JavaCompile) {
+        dependsOn releaseCompile
+        source file('../tests/CoreTest.java')
+        classpath = configurations.coreCheckLibraries + files(releaseCompile.get().destinationDirectory, android.bootClasspath)
+        destinationDirectory = coreClasses
+        sourceCompatibility = '17'
+        targetCompatibility = '17'
+        options.encoding = 'UTF-8'
+    }
+    tasks.register('coreCheck', JavaExec) {
+        dependsOn compileChecks
+        classpath = files(coreClasses) + configurations.coreCheckLibraries + files(releaseCompile.get().destinationDirectory, android.bootClasspath)
+        mainClass = 'com.zhigeng.aiweekly.CoreTest'
+        systemProperty 'file.encoding', 'UTF-8'
+    }
+}

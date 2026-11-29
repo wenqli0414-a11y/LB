@@ -1,0 +1,10 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const tasks = process.argv.slice(2);
+if (!tasks.length || tasks.some(task => !['assembleRelease','coreCheck'].includes(task))) throw new Error('Supported tasks: assembleRelease, coreCheck');
+const cwd = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../android');
+const windows = process.platform === 'win32';
+const result = spawnSync(windows ? 'cmd.exe' : 'sh', windows ? ['/d','/s','/c',`gradlew.bat ${tasks.join(' ')} --console=plain`] : ['./gradlew',...tasks,'--console=plain'], {cwd,stdio:'inherit',windowsHide:true});
+if (result.error) throw result.error;
+process.exit(result.status ?? 1);
